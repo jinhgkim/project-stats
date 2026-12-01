@@ -320,12 +320,9 @@
   table.data.activity th:first-child, table.data.activity td:first-child { padding-left: 0; }
   figure[id*="activity"] .table-wrap, #view-search .table-wrap { max-height: min(60vh, 520px); }
   /* Narrow screens scroll the search list sideways. */
-  table.data.activity.search { min-width: 840px; }
-  table.data.activity.search.with-activity th:nth-child(3) { width: 200px; }
-  table.data.activity.search.with-activity td:nth-child(3) { white-space: nowrap; color: var(--text-secondary); padding-right: 20px; }
+  table.data.activity.search { min-width: 760px; }
+  table.data.activity.search.with-activity th:nth-child(3) { width: 130px; }
   table.data.activity.search td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
-  /* Keeps each dot in its own spot, so the colors and words line up. */
-  .status.blank { visibility: hidden; }
   .search-box {
     position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; max-width: 720px;
     padding: 6px 10px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; cursor: text;

@@ -133,9 +133,8 @@ PS.registerView({
       columns: [
         {key: "date", label: "Opened", order: "date", cell: p => PS.dayToText(data.docs.day[p.doc])},
         {key: "person", label: "Author", cell: author},
-        byPerson ? {key: "activity", label: "Activity", cell: p => [
-          ...did.map(x => (p[x.key] ? PS.charts.dot(x.color) : PS.el("span", {class: "status blank"}))),
-          activity(p)]} : null,
+        byPerson ? {key: "activity", label: "Activity", cell: p => PS.el("span", {title: activity(p)},
+          did.filter(x => p[x.key]).map(x => PS.charts.dot(x.color)), PS.el("span", {class: "sr-only"}, activity(p)))} : null,
         {key: "item", label: "PR", cell: p => PS.el("a", {href: PS.docUrl(p.doc)}, data.docs.title[p.doc])},
       ].filter(Boolean),
     }));
