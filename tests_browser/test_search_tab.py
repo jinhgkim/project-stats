@@ -310,14 +310,14 @@ class ResultsTest(SearchTabTest):
             [f"https://github.com/org/{fixture.SEARCH}/pull/{n}" for n in (2, 1)],
         )
 
-    def test_activity_has_dots_in_fixed_spots_then_words(self):
+    def test_activity_is_dots_with_hidden_words(self):
         code, talk = "var(--kind-code)", "var(--kind-discussion)"
         for person, want in [
-            ("jkx", [["Discussion", "", talk], ["Code", code, ""]]),
+            ("jkx", [["Discussion", talk], ["Code", code]]),
             (
                 "jkx|ann",
                 [
-                    ["Code", code, ""],
+                    ["Code", code],
                     ["Code, discussion", code, talk],
                     ["Code, discussion", code, talk],
                 ],
@@ -327,24 +327,25 @@ class ResultsTest(SearchTabTest):
             cells = self.page.locator("#view-search tbody td:nth-child(3)")
             self.assertEqual(
                 cells.evaluate_all(
-                    """cs => cs.map(c => [c.innerText,
-                      ...[...c.querySelectorAll(".status")].map(s =>
-                        getComputedStyle(s).visibility === "visible" ? s.style.background || "shown" : "")])"""
+                    """cs => cs.map(c => [c.firstChild.title,
+                      ...[...c.querySelectorAll(".status")].map(s => s.style.background)])"""
                 ),
                 want,
             )
+            words = cells.locator(".sr-only")
+            self.assertEqual(words.all_text_contents(), [w[0] for w in want])
+            # Nothing but the hidden words is text, and they take no room.
+            self.assertEqual(
+                cells.evaluate_all("cs => cs.map(c => c.textContent)"),
+                words.all_text_contents(),
+            )
+            for k in range(words.count()):
+                self.assertLessEqual(words.nth(k).bounding_box()["width"], 1)
+            # No gap: the first dot is at the left edge in every row.
             lefts = cells.evaluate_all(
-                """cs => cs.map(c => {
-                  const words = document.createRange();
-                  words.selectNode(c.lastChild);
-                  return [...c.querySelectorAll(".status"), words].map(n => n.getBoundingClientRect().left);
-                })"""
+                "cs => cs.map(c => c.querySelector('.status').getBoundingClientRect().left)"
             )
             self.assertEqual(lefts, [lefts[0]] * len(want))
-            fits = cells.evaluate_all(
-                "cs => cs.map(c => c.scrollWidth <= c.clientWidth)"
-            )
-            self.assertEqual(fits, [True] * len(want))
         self.assertEqual(self.legend(), ["3 PRs", "Code 3", "Discussion 2"])
 
     def test_theme_alone_has_no_activity_column(self):
