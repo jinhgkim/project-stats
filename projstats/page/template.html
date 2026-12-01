@@ -198,6 +198,10 @@
   }
   #tabs .tab:hover { color: var(--text-primary); background: var(--wash); }
   #tabs .tab[aria-selected="true"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--series-1); }
+  @media (max-width: 480px) {
+    #tabs { overflow-x: auto; }
+    #tabs .tab { padding-left: 8px; padding-right: 8px; }
+  }
   section.panel { padding-top: 14px; }
   figure.view, .details { scroll-margin-top: calc(var(--bar-h, 0px) + 12px); }
   .plot .hit.clickable { cursor: pointer; }
@@ -314,7 +318,32 @@
   table.data.activity td a { color: var(--text-primary); }
   .legend .key .status { margin-right: 0; }
   table.data.activity th:first-child, table.data.activity td:first-child { padding-left: 0; }
-  figure[id*="activity"] .table-wrap { max-height: min(60vh, 520px); }
+  figure[id*="activity"] .table-wrap, #view-search .table-wrap { max-height: min(60vh, 520px); }
+  /* Narrow screens scroll the search list sideways. */
+  table.data.activity.search { min-width: 840px; }
+  table.data.activity.search.with-activity th:nth-child(3) { width: 200px; }
+  table.data.activity.search.with-activity td:nth-child(3) { white-space: nowrap; color: var(--text-secondary); padding-right: 20px; }
+  table.data.activity.search td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+  /* Keeps each dot in its own spot, so the colors and words line up. */
+  .status.blank { visibility: hidden; }
+  .search-box {
+    position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; max-width: 720px;
+    padding: 6px 10px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; cursor: text;
+  }
+  .search-box:focus-within { outline: 2px solid var(--series-1); outline-offset: 1px; }
+  .search-box input { flex: 1; min-width: 180px; border: none; background: none; padding: 4px 2px; font-size: 15px; }
+  .search-box input:focus-visible { outline: none; }
+  /* Room for "Show all", so the box stays put when the button appears. */
+  #view-search .head { min-height: 32px; }
+  .search-chips { display: contents; }
+  .search-chips .kind { color: var(--text-muted); font-size: 12px; margin-right: 6px; }
+  .search-box .menu-list { width: 100%; max-width: none; cursor: default; }
+  .search-box .option { grid-template-columns: 1fr auto; padding: 5px 8px; }
+  .search-box .option[aria-selected="true"] { background: var(--wash); }
+  .search-box .login { color: var(--text-muted); margin-left: 8px; }
+  .search-box .group-label { color: var(--text-muted); font-size: 12px; padding: 6px 8px 2px; }
+  .search-box .none { color: var(--text-secondary); padding: 5px 8px; }
+  .search-note { width: 100%; margin: 0; color: var(--text-secondary); font-size: 13px; }
   table.data.people th.left, table.data.people td.left { text-align: left; }
   table.data.people td:first-child { white-space: nowrap; }
   .cellbar { display: flex; align-items: center; gap: 8px; }

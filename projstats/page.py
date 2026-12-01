@@ -1,7 +1,7 @@
 """Write the self-contained web page: template + embedded data + page scripts.
 
 The page's code lives in projstats/page/ as small files: core.js first, then
-metrics.js, charts.js, every filter, every view, and check.js last. Adding a
+metrics.js, charts.js, match.js, every filter, every view, and check.js last. Adding a
 filter or view means adding one file; this module picks it up.
 """
 
@@ -21,6 +21,7 @@ def js_files() -> list[Path]:
         PAGE_DIR / "core.js",
         PAGE_DIR / "metrics.js",
         PAGE_DIR / "charts.js",
+        PAGE_DIR / "match.js",
         *sorted((PAGE_DIR / "filters").glob("*.js")),
         *sorted((PAGE_DIR / "views").glob("*.js")),
         PAGE_DIR / "check.js",

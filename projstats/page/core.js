@@ -62,7 +62,7 @@ const PS = (() => {
   // data.features turns it on.
   const featureOn = item => !item.feature || Boolean(data.features[item.feature]);
   // view: {id, title, order, tab?, feature?, projectKeys?, width?, bare?, noTable?,
-  // render(figure, ctx)}; ctx = {data, rows, rowsExcept(filterId), state, set}.
+  // render(figure, ctx)}; ctx = {data, rows, rowsExcept(...filterIds), state, set}.
   // Views appear by `order` within their tab; one without `tab` goes on the
   // first tab. width "half" pairs views on wide screens. A bare view has no
   // card or title.
@@ -75,6 +75,7 @@ const PS = (() => {
   registerTab({id: "overview", label: "Overview", order: 10});
   registerTab({id: "people", label: "People", order: 20});
   registerTab({id: "themes", label: "Themes (experimental)", order: 30});
+  registerTab({id: "search", label: "Search", order: 40});
   let TABS = [];  // the tabs shown, set at start
   let firstTab = null;
   const tabOf = view => view.tab || firstTab;
@@ -83,9 +84,9 @@ const PS = (() => {
   }
   function onStart(fn) { startHooks.push(fn); }
 
-  // Activity row indexes passing every filter (except the one named `skip`).
-  function filteredRows(skip) {
-    const tests = filters.filter(f => f.id !== skip)
+  // Activity row indexes passing every filter (except those named in `skip`).
+  function filteredRows(skip = []) {
+    const tests = filters.filter(f => !skip.includes(f.id))
       .map(f => f.predicate && f.predicate(state)).filter(Boolean);
     const n = data.activity.day.length;
     const rows = [];
@@ -122,11 +123,23 @@ const PS = (() => {
     }, "Reset all"));
   }
 
+  // Scroll the tab row sideways, when the tabs don't fit, to show a tab.
+  // Not scrollIntoView, which could scroll the page too.
+  function revealTab(button) {
+    const row = button.parentElement;
+    const r = row.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    if (b.left < r.left) row.scrollLeft -= Math.ceil(r.left - b.left);
+    else if (b.right > r.right) row.scrollLeft += Math.ceil(b.right - r.right);
+  }
+
+  let revealedTab = null;
   function renderAll() {
     const except = new Map();
-    const rowsExcept = id => {
-      if (!except.has(id)) except.set(id, filteredRows(id));
-      return except.get(id);
+    const rowsExcept = (...ids) => {
+      const key = ids.slice().sort().join();
+      if (!except.has(key)) except.set(key, filteredRows(ids));
+      return except.get(key);
     };
     const ctx = {data, rows: filteredRows(), rowsExcept, state, set};
     renderChips();
@@ -137,6 +150,10 @@ const PS = (() => {
       tab.button.setAttribute("aria-selected", String(selected));
       tab.button.tabIndex = selected ? 0 : -1;
       tab.panel.hidden = !selected;
+      if (selected && open !== revealedTab) {
+        revealedTab = open;
+        revealTab(tab.button);
+      }
     }
     for (const view of views) {
       if (tabOf(view) !== open) continue;

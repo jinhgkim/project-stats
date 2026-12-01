@@ -1,6 +1,7 @@
 // Retention, theme, and time-to-merge math in the browser, mirroring
 // projstats/retention.py, trends.py, and merges.py at day precision. #check
-// compares these results with Python's reference numbers.
+// compares these results with Python's reference numbers. The search functions
+// at the end have no Python counterpart.
 
 PS.metrics = (() => {
   // rows: activity indexes; scheme: PS.periodScheme(...); gapDays: return gap.
@@ -318,8 +319,60 @@ PS.metrics = (() => {
     return out;
   }
 
+  // The rows that count for the search: PRs opened, reviewed, or commented on.
+  function prRows(rows, data) {
+    const A = data.activity;
+    const counted = data.kinds.map(k => k === "pr" || k === "review" || k === "comment");
+    return rows.filter(i => counted[A.kind[i]] && data.docs.source[A.doc[i]] === "pr");
+  }
+
+  // The PRs matching the picked `people` and `themes` (indexes): any of the
+  // people, any of the themes, and both when both are picked. `opened` and
+  // `discussed` say what the picked people (or anyone, with only themes) did;
+  // `author` is null for PRs whose opener isn't counted, such as a bot.
+  function searchPrs(rows, data, {people = [], themes = []}) {
+    if (!people.length && !themes.length) return [];
+    const A = data.activity;
+    const pr = data.kinds.indexOf("pr");
+    const who = new Set(people);
+    const about = new Set(themes);
+    const onTheme = new Set(data.themes.doc.filter((_, k) => about.has(data.themes.theme[k])));
+    const found = new Map();
+    for (const i of prRows(rows, data)) {
+      const doc = A.doc[i];
+      if (who.size && !who.has(A.person[i])) continue;
+      if (about.size && !onTheme.has(doc)) continue;
+      if (!found.has(doc)) found.set(doc, {doc, author: null, opened: false, discussed: false});
+      found.get(doc)[A.kind[i] === pr ? "opened" : "discussed"] = true;
+    }
+    // Over all the data: the author may be outside `rows` or not picked.
+    A.kind.forEach((kind, i) => {
+      if (kind === pr && found.has(A.doc[i])) found.get(A.doc[i]).author = A.person[i];
+    });
+    return [...found.values()];
+  }
+
+  // PRs per person and per theme, as Maps from index to count; those without
+  // any are left out.
+  function prCounts(rows, data) {
+    const A = data.activity;
+    const docsOf = new Map();
+    const docs = new Set();
+    for (const i of prRows(rows, data)) {
+      docs.add(A.doc[i]);
+      if (!docsOf.has(A.person[i])) docsOf.set(A.person[i], new Set());
+      docsOf.get(A.person[i]).add(A.doc[i]);
+    }
+    const themes = new Map();
+    data.themes.doc.forEach((doc, k) => {
+      const t = data.themes.theme[k];
+      if (docs.has(doc)) themes.set(t, (themes.get(t) || 0) + 1);
+    });
+    return {people: new Map([...docsOf].map(([p, set]) => [p, set.size])), themes};
+  }
+
   return {
-    periodCounts, personStats, themeIndex, themeTrends, mergeTimes,
+    periodCounts, personStats, themeIndex, themeTrends, mergeTimes, searchPrs, prCounts,
     SEGMENTS: ["core", "regular", "casual", "one-time"],
     MERGE_BUCKETS, bucketOf,
   };
