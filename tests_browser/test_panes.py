@@ -64,10 +64,12 @@ class TabsTest(PaneTest):
         self.page.focus("#tab-overview")
         for key, tab in [
             ("ArrowRight", "People"),
+            ("ArrowRight", "Search"),
             ("ArrowRight", "Overview"),
+            ("ArrowLeft", "Search"),
             ("ArrowLeft", "People"),
             ("Home", "Overview"),
-            ("End", "People"),
+            ("End", "Search"),
         ]:
             with self.subTest(key=key, tab=tab):
                 self.page.keyboard.press(key)
@@ -77,9 +79,13 @@ class TabsTest(PaneTest):
     def test_only_the_open_tab_is_in_the_tab_order(self):
         self.open(NAME)
         tabs = self.page.locator("#tabs .tab")
-        self.assertEqual(tabs.evaluate_all("ts => ts.map(t => t.tabIndex)"), [0, -1])
+        self.assertEqual(
+            tabs.evaluate_all("ts => ts.map(t => t.tabIndex)"), [0, -1, -1]
+        )
         self.page.click("#tab-people")
-        self.assertEqual(tabs.evaluate_all("ts => ts.map(t => t.tabIndex)"), [-1, 0])
+        self.assertEqual(
+            tabs.evaluate_all("ts => ts.map(t => t.tabIndex)"), [-1, 0, -1]
+        )
 
 
 class SmallPanesTest(PaneTest):

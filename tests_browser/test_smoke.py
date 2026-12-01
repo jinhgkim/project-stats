@@ -18,7 +18,9 @@ class SmokeTest(base.BrowserTest):
             with self.subTest(name):
                 self.open(name)
                 tabs = self.page.locator("#tabs .tab")
-                self.assertEqual(tabs.all_inner_texts(), ["Overview", "People"])
+                self.assertEqual(
+                    tabs.all_inner_texts(), ["Overview", "People", "Search"]
+                )
                 for i in range(tabs.count()):
                     tabs.nth(i).click()
                 self.assertEqual(self.errors, [])

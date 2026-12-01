@@ -20,11 +20,11 @@ def embedded_data(text: str) -> dict:
 class PageTest(unittest.TestCase):
     def test_scripts_load_core_first_and_check_last(self):
         names = [p.relative_to(page.PAGE_DIR).as_posix() for p in page.js_files()]
-        self.assertEqual(names[:3], ["core.js", "metrics.js", "charts.js"])
+        self.assertEqual(names[:4], ["core.js", "metrics.js", "charts.js", "match.js"])
         self.assertEqual(names[-1], "check.js")
         self.assertIn("filters/kind.js", names)
         views = ("summary", "period_counts", "segments", "timeline", "merge_times")
-        for view in (*views, "themes_over_time", "theme_table", "activity"):
+        for view in (*views, "themes_over_time", "theme_table", "activity", "search"):
             self.assertIn(f"views/{view}.js", names)
         for name in ("people", "segment_rules", "theme"):
             self.assertIn(f"filters/{name}.js", names)
